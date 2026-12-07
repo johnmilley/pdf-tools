@@ -1,0 +1,15 @@
+{
+  "name": "pdf-tools",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Offline PDF viewer and toolbox — browser app plus Tauri desktop shell",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icons": "tauri icon web/icon.svg",
+    "serve": "python3 -m http.server 8000 --directory web"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

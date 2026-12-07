@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>PDF Tools</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/pdf_viewer.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<div id="app" class="no-doc">
+    <header id="toolbar" class="toolbar">
+        <div class="group">
+            <button id="btn-sidebar" class="icon-btn doc-only" title="Pages &amp; outline (F4)" aria-label="Toggle sidebar" aria-pressed="false">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+            </button>
+            <button id="btn-open" class="icon-btn" title="Open PDF (Ctrl+O)" aria-label="Open PDF">
+                <svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            </button>
+            <span id="doc-name" class="doc-name"></span>
+        </div>
+
+        <div class="group doc-only nav">
+            <button id="btn-prev" class="icon-btn wide-only" title="Previous page" aria-label="Previous page">
+                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <input id="page-input" class="page-input" inputmode="numeric" aria-label="Page" autocomplete="off">
+            <span id="page-count" class="page-count"></span>
+            <button id="btn-next" class="icon-btn wide-only" title="Next page" aria-label="Next page">
+                <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+            <span class="sep wide-only"></span>
+            <button id="btn-zoom-out" class="icon-btn wide-only" title="Zoom out (Ctrl −)" aria-label="Zoom out">
+                <svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg>
+            </button>
+            <select id="zoom-select" class="zoom-select wide-only" aria-label="Zoom">
+                <option value="auto">Automatic</option>
+                <option value="page-width">Fit width</option>
+                <option value="page-fit">Fit page</option>
+                <option value="page-actual">Actual size</option>
+                <option value="0.5">50%</option>
+                <option value="0.75">75%</option>
+                <option value="1">100%</option>
+                <option value="1.25">125%</option>
+                <option value="1.5">150%</option>
+                <option value="2">200%</option>
+                <option value="3">300%</option>
+                <option value="4">400%</option>
+                <option value="custom" id="zoom-custom" hidden disabled></option>
+            </select>
+            <button id="btn-zoom-in" class="icon-btn wide-only" title="Zoom in (Ctrl +)" aria-label="Zoom in">
+                <svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg>
+            </button>
+        </div>
+
+        <div class="group end">
+            <button id="btn-find" class="icon-btn doc-only" title="Find (Ctrl+F)" aria-label="Find in document">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+            </button>
+            <button id="btn-tools" class="text-btn" title="PDF tools" aria-label="PDF tools">
+                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+                <span class="wide-only">Tools</span>
+            </button>
+            <button id="btn-more" class="icon-btn" title="More" aria-label="More" aria-haspopup="menu">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/></svg>
+            </button>
+        </div>
+        <div id="progress" class="progress" hidden><div></div></div>
+    </header>
+
+    <div id="findbar" class="findbar" hidden>
+        <input id="find-input" type="search" placeholder="Find in document" aria-label="Find" autocomplete="off" spellcheck="false">
+        <button id="find-prev" class="icon-btn" title="Previous match (Shift+Enter)" aria-label="Previous match">
+            <svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>
+        </button>
+        <button id="find-next" class="icon-btn" title="Next match (Enter)" aria-label="Next match">
+            <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <label class="chip" title="Match case"><input type="checkbox" id="find-case"> Aa</label>
+        <label class="chip" title="Whole words"><input type="checkbox" id="find-word"> Word</label>
+        <span id="find-status" class="find-status" aria-live="polite"></span>
+        <button id="find-close" class="icon-btn" title="Close (Esc)" aria-label="Close find">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </div>
+
+    <div id="editbar" class="findbar" hidden>
+        <span id="edit-label" class="edit-label"></span>
+        <label class="chip">Color <input type="color" id="edit-color" value="#000000"></label>
+        <label class="chip" id="edit-size-wrap"><span id="edit-size-label">Size</span> <input type="range" id="edit-size" min="1" max="40" value="3"></label>
+        <button id="edit-undo" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+            <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
+        </button>
+        <button id="edit-redo" class="icon-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>
+            <svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg>
+        </button>
+        <span class="muted small wide-only">Select an annotation and press Delete to remove it.</span>
+        <button id="edit-done" class="text-btn">Done</button>
+    </div>
+
+    <div class="body">
+        <aside id="sidebar" class="sidebar" hidden>
+            <div class="tabs" role="tablist">
+                <button role="tab" data-tab="thumbs" aria-selected="true">Pages</button>
+                <button role="tab" data-tab="outline" aria-selected="false">Outline</button>
+                <button role="tab" data-tab="annots" aria-selected="false">Annotations</button>
+            </div>
+            <div id="page-tools-wrap" class="page-tools-wrap">
+                <div id="page-tools" class="page-tools" role="toolbar" aria-label="Edit pages">
+                    <button data-pt="rotl" class="icon-btn" title="Rotate page left" aria-label="Rotate page left">
+                        <svg viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 6 17"/></svg>
+                    </button>
+                    <button data-pt="rotr" class="icon-btn" title="Rotate page right" aria-label="Rotate page right">
+                        <svg viewBox="0 0 24 24"><path d="M20 4v5h-5"/><path d="M19.4 9A8 8 0 1 0 18 17"/></svg>
+                    </button>
+                    <button data-pt="blank" class="icon-btn" title="Insert a blank page after" aria-label="Insert blank page after">
+                        <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M12 11v6M9 14h6"/></svg>
+                    </button>
+                    <button data-pt="delete" class="icon-btn" title="Delete page (Del)" aria-label="Delete page">
+                        <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                    </button>
+                    <button data-pt="undo" class="icon-btn" title="Undo page change (Ctrl+Z)" aria-label="Undo page change">
+                        <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
+                    </button>
+                </div>
+                <p id="page-tools-hint" class="page-tools-hint"></p>
+            </div>
+            <div id="thumbs" class="thumbs" role="tabpanel"></div>
+            <div id="outline" class="outline" role="tabpanel" hidden></div>
+            <div id="annots" class="annots" role="tabpanel" hidden></div>
+        </aside>
+
+        <main id="stage" class="stage">
+            <div id="viewerContainer" class="viewer-container" tabindex="0">
+                <div id="viewer" class="pdfViewer"></div>
+            </div>
+
+            <section id="welcome" class="welcome">
+                <div class="welcome-inner">
+                    <h1 class="brand">PDF <span>Tools</span></h1>
+                    <p class="muted">Offline PDF viewer and toolbox. Nothing leaves this device.</p>
+                    <div id="open-zone" class="drop big">
+                        <p><strong>Open a PDF</strong></p>
+                        <p class="muted small">Click to choose, or drop a file anywhere</p>
+                    </div>
+                    <div id="recent-wrap" hidden>
+                        <h2>Recent</h2>
+                        <ul id="recent" class="file-list recent"></ul>
+                    </div>
+                    <h2>Tools</h2>
+                    <div id="welcome-tools" class="tool-grid"></div>
+                </div>
+            </section>
+            <div id="drop-overlay" class="drop-overlay" hidden><p>Drop to open</p></div>
+        </main>
+    </div>
+
+    <!-- Tool drawer: the original toolbox, now working on the open document -->
+    <div id="scrim" class="scrim" hidden></div>
+    <aside id="tool-panel" class="tool-panel" hidden aria-label="PDF tools">
+        <div class="panel-head">
+            <button class="back icon-btn" title="All tools" aria-label="All tools">
+                <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <h1 id="tool-title">Tools</h1>
+            <button id="panel-close" class="icon-btn" title="Close (Esc)" aria-label="Close tools">
+                <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </div>
+        <div class="panel-body">
+            <section id="home">
+                <div id="tool-grid" class="tool-grid"></div>
+            </section>
+            <section id="tool" hidden>
+                <p id="tool-desc" class="muted"></p>
+                <div id="drop" class="drop">
+                    <input type="file" id="file-input" multiple>
+                    <p><strong>Add files</strong> — drop here or click to choose</p>
+                    <p class="muted small" id="drop-hint"></p>
+                </div>
+                <ul id="file-list" class="file-list"></ul>
+                <div id="pages" class="pages"></div>
+                <form id="options" class="options"></form>
+                <div class="actions">
+                    <button id="run" class="primary" disabled>Run</button>
+                    <button id="clear" type="button">Clear</button>
+                </div>
+                <div id="status" class="status" aria-live="polite"></div>
+                <div id="result" class="result"></div>
+            </section>
+        </div>
+    </aside>
+
+    <div id="menu-more" class="menu" role="menu" hidden>
+        <button data-cmd="open">Open… <kbd>Ctrl O</kbd></button>
+        <button data-cmd="save" class="doc-only">Save <kbd>Ctrl S</kbd></button>
+        <button data-cmd="saveAs" class="doc-only">Save a copy… <kbd>Ctrl ⇧ S</kbd></button>
+        <button data-cmd="print" class="doc-only">Print… <kbd>Ctrl P</kbd></button>
+        <hr class="doc-only">
+        <button data-cmd="draw" class="doc-only">✎ Draw / sign</button>
+        <button data-cmd="text" class="doc-only">T Add text</button>
+        <hr class="doc-only">
+        <div class="menu-row doc-only" role="group" aria-label="Zoom">
+            <span>Zoom</span>
+            <button data-zoom="out" title="Zoom out" aria-label="Zoom out">−</button>
+            <button data-zoom="page-width" title="Fit width (W)">Width</button>
+            <button data-zoom="page-fit" title="Fit page (F)">Page</button>
+            <button data-zoom="auto" title="Automatic">Auto</button>
+            <button data-zoom="in" title="Zoom in" aria-label="Zoom in">+</button>
+        </div>
+        <div class="menu-row doc-only" role="group" aria-label="Scrolling">
+            <span>Scroll</span>
+            <button data-scroll="0" title="Continuous vertical">Vertical</button>
+            <button data-scroll="1" title="Continuous horizontal">Horizontal</button>
+            <button data-scroll="2" title="Wrapped grid">Wrapped</button>
+            <button data-scroll="3" title="One page at a time">Single</button>
+        </div>
+        <div class="menu-row doc-only" role="group" aria-label="Spreads">
+            <span>Spreads</span>
+            <button data-spread="0">None</button>
+            <button data-spread="1">Odd</button>
+            <button data-spread="2">Even</button>
+        </div>
+        <button data-cmd="rotateCw" class="doc-only">⟳ Rotate view <kbd>R</kbd></button>
+        <button data-cmd="rotateCcw" class="doc-only">⟲ Rotate view back <kbd>⇧ R</kbd></button>
+        <button data-cmd="night" class="doc-only" role="menuitemcheckbox">◐ Night mode <kbd>I</kbd></button>
+        <button data-cmd="present" class="doc-only">▶ Presentation <kbd>Ctrl L</kbd></button>
+        <button data-cmd="fullscreen">⛶ Full screen <kbd>F11</kbd></button>
+        <hr>
+        <label class="menu-select">Theme <select id="theme-select" aria-label="Theme"></select></label>
+        <button data-cmd="properties" class="doc-only">Document properties…</button>
+        <button data-cmd="close" class="doc-only">Close document</button>
+        <button data-cmd="shortcuts">Keyboard shortcuts <kbd>?</kbd></button>
+    </div>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+</div>
+
+<dialog id="dlg" class="dlg">
+    <form method="dialog">
+        <p id="dlg-msg"></p>
+        <input id="dlg-input" type="password" autocomplete="off" hidden>
+        <div class="actions">
+            <button value="cancel" id="dlg-cancel">Cancel</button>
+            <button value="ok" id="dlg-ok" class="primary">OK</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="dlg-keys" class="dlg keys">
+    <form method="dialog">
+        <h2>Keyboard &amp; gestures</h2>
+        <table>
+            <tr><td><kbd>Ctrl +</kbd> <kbd>Ctrl −</kbd> <kbd>Ctrl 0</kbd></td><td>Zoom in / out / automatic</td></tr>
+            <tr><td>Ctrl + scroll, pinch</td><td>Zoom around the pointer</td></tr>
+            <tr><td>Double-tap (touch)</td><td>Zoom in / back to fit width</td></tr>
+            <tr><td><kbd>W</kbd> <kbd>F</kbd></td><td>Fit width / fit page</td></tr>
+            <tr><td><kbd>N</kbd> <kbd>J</kbd> <kbd>→</kbd> / <kbd>P</kbd> <kbd>K</kbd> <kbd>←</kbd></td><td>Next / previous page</td></tr>
+            <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>First / last page</td></tr>
+            <tr><td><kbd>G</kbd></td><td>Go to page</td></tr>
+            <tr><td><kbd>Alt ←</kbd> <kbd>Alt →</kbd></td><td>Back / forward after following a link</td></tr>
+            <tr><td><kbd>Ctrl F</kbd>, <kbd>Enter</kbd> / <kbd>⇧ Enter</kbd></td><td>Find, next / previous match</td></tr>
+            <tr><td><kbd>R</kbd> <kbd>⇧ R</kbd></td><td>Rotate view</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Night mode</td></tr>
+            <tr><td><kbd>F4</kbd></td><td>Pages &amp; outline sidebar</td></tr>
+            <tr><td><kbd>Ctrl L</kbd>, <kbd>F11</kbd></td><td>Presentation, full screen</td></tr>
+            <tr><td><kbd>Ctrl O</kbd> <kbd>Ctrl S</kbd> <kbd>Ctrl P</kbd></td><td>Open, save, print</td></tr>
+            <tr><td><kbd>T</kbd></td><td>Tools</td></tr>
+        </table>
+        <p class="muted small">On macOS use ⌘ for Ctrl.</p>
+        <div class="actions"><button value="ok" class="primary">Close</button></div>
+    </form>
+</dialog>
+
+<div id="print-container" class="print-container"></div>
+
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/pdf_viewer.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="js/platform.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
