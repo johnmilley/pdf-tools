@@ -209,6 +209,16 @@ fn print_window(window: WebviewWindow) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // WebKitGTK's DMA-BUF renderer kills the app on startup on some Linux
+    // setups (notably NVIDIA on Wayland) with "Error 71 (Protocol error)
+    // dispatching to Wayland display". Turning it off costs nothing noticeable
+    // here. It must be set before WebKit starts; a value the user set wins.
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        // SAFETY: called at the very start of main, before any other threads exist.
+        unsafe { std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1") };
+    }
+
     let mut builder = tauri::Builder::default();
 
     // A second launch (e.g. double-clicking another PDF) hands its files to us.
