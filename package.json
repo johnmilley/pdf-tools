@@ -1,7 +1,7 @@
 {
   "name": "pdf",
   "private": true,
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Offline PDF viewer and toolbox — browser app plus Tauri desktop shell",
   "scripts": {
     "tauri": "tauri",
