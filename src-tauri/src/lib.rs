@@ -1,4 +1,4 @@
-//! Desktop shell for the PDF Tools web app.
+//! Desktop shell for the PDF web app.
 //!
 //! The UI lives in `../web` and runs unchanged in a browser. This side adds what
 //! a browser can't: opening files by path (file associations, command line,
@@ -253,7 +253,7 @@ pub fn run() {
             print_window,
         ])
         .build(tauri::generate_context!())
-        .expect("error while starting PDF Tools")
+        .expect("error while starting PDF")
         .run(|_app, _event| {
             // macOS delivers Finder "Open" / file-association launches as an event.
             #[cfg(any(target_os = "macos", target_os = "ios"))]

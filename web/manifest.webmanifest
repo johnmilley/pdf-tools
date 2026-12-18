@@ -1,6 +1,6 @@
 {
-  "name": "PDF Tools",
-  "short_name": "PDF Tools",
+  "name": "PDF",
+  "short_name": "PDF",
   "description": "Offline PDF viewer and toolbox. Nothing leaves your device.",
   "start_url": "./index.html",
   "scope": "./",

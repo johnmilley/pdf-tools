@@ -1,4 +1,4 @@
-# PDF Tools (offline)
+# PDF (offline)
 
 A fast PDF **viewer** with a PDF24-style **toolbox** built in. Everything runs locally — files never leave the device.
 

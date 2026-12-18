@@ -52,7 +52,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: v__VERSION__
-          releaseName: PDF Tools v__VERSION__
+          releaseName: PDF v__VERSION__
           releaseBody: |
             Installers for macOS (Apple Silicon and Intel), Windows, and Linux are attached below.
             The web version also needs no install: open `web/index.html` from the source.
@@ -69,9 +69,9 @@ jobs:
       - name: Zip web app
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          cd web && zip -r "../pdf-tools-web-v${VERSION}.zip" . && cd ..
+          cd web && zip -r "../pdf-web-v${VERSION}.zip" . && cd ..
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
       - name: Attach to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "v${VERSION}" "pdf-tools-web-v${VERSION}.zip" --clobber
+        run: gh release upload "v${VERSION}" "pdf-web-v${VERSION}.zip" --clobber

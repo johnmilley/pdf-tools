@@ -1,11 +1,11 @@
 [package]
-name = "pdf-tools"
+name = "pdf"
 version = "0.2.2"
 description = "Offline PDF viewer and toolbox"
 edition = "2021"
 
 [lib]
-name = "pdf_tools_lib"
+name = "pdf_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

@@ -152,7 +152,7 @@ const Viewer = (() => {
         const name = doc ? `${isDirty() ? '• ' : ''}${doc.name}` : '';
         $('#doc-name').textContent = name;
         $('#doc-name').title = doc?.path || doc?.name || '';
-        Platform.setTitle(doc ? `${name} — PDF Tools` : 'PDF Tools');
+        Platform.setTitle(doc ? `${name} — PDF` : 'PDF');
     }
 
     function progress(v) {

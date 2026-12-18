@@ -1,5 +1,5 @@
 {
-  "name": "pdf-tools",
+  "name": "pdf",
   "private": true,
   "version": "0.2.2",
   "description": "Offline PDF viewer and toolbox — browser app plus Tauri desktop shell",

@@ -1,6 +1,6 @@
 /* Offline support for the installed web app: the app shell is cached up front,
    CMaps and fonts as they're first needed. Bump VERSION when files change. */
-const VERSION = 'pdftools-v3';
+const VERSION = 'pdftools-v4';
 const SHELL = [
     './', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
     'css/app.css',
